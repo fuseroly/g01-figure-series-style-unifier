@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "name": "default-scientific-series",
+  "palette": {
+    "background": "#FFFFFF",
+    "text": "#222222",
+    "muted": "#6B7280",
+    "outline": "#374151",
+    "primary": "#1F4E79",
+    "secondary": "#2A9D8F",
+    "accent": "#E9C46A",
+    "highlight": "#EF4444",
+    "success": "#10B981",
+    "purple": "#7C3AED",
+    "pink": "#EC4899",
+    "teal": "#14B8A6",
+    "indigo": "#6366F1",
+    "brown": "#92400E",
+    "gray": "#9CA3AF",
+    "object_types": {
+      "cell": "#2A9D8F"
+    }
+  },
+  "typography": {
+    "family": [
+      "Source Han Sans SC"
+    ],
+    "mono_family": [
+      "JetBrains Mono",
+      "Consolas",
+      "Menlo",
+      "monospace"
+    ],
+    "title_size": 20,
+    "label_size": 13,
+    "caption_size": 11,
+    "unit_size": 9,
+    "weight_regular": 400,
+    "weight_bold": 700,
+    "fill": "#1F2937"
+  },
+  "strokes": {
+    "outline": 1.2,
+    "arrow": 1.2,
+    "frame": 0.8,
+    "divider": 0.6,
+    "emphasis": 2.0
+  },
+  "shapes": {
+    "corner_radius": 6,
+    "icon_padding": 0.08,
+    "arrowhead": "triangle",
+    "arrowhead_size": 8,
+    "dash_pattern": "6 4",
+    "icon_frame": "none"
+  },
+  "layout": {
+    "canvas": {
+      "width": 1200,
+      "height": 800
+    },
+    "margin": 40,
+    "grid": 8,
+    "label_gap": 8
+  },
+  "icon_style": {
+    "size": 512,
+    "background": "transparent",
+    "line_weight": 1.5,
+    "rendering": "flat-outline",
+    "style_prompt_suffix": "flat vector icon, uniform thin outline, limited palette, plain white background, centered, no text, no shadow, no gradient"
+  },
+  "preserve_colors": [],
+  "source": {
+    "kind": "default",
+    "reference": null,
+    "notes": "palette merged from key 'colors'; typography merged from key 'font'; font sizes merged from key 'fontSizes'; strokes merged from key 'strokeWidths'; rules text kept for reference: \"Thin outlines; one glyph per object type across the series; keep every label unchanged\"; base: D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\case-0103\\input\\inputs\\series\\style.json imported as rules (foreign schema)"
+  }
+}

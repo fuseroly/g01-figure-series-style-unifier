@@ -15,51 +15,52 @@ description: "Unify assets and visual style across a series of scientific figure
 ```bash
 SKILL=/skills/weekly-skill            # 若不同，改为本 SKILL.md 所在目录
 ls "$SKILL/scripts" "$SKILL/assets/icons"
-ls /input /app ; cat /app/environment/resources.yaml 2>/dev/null || find / -name resources.yaml -path '*environment*' 2>/dev/null | head
+python3 "$SKILL/scripts/inspect_case.py" --list-inputs /input        # 案例给了哪些文件
+cat /app/environment/resources.yaml 2>/dev/null || find / -name resources.yaml -path '*environment*' 2>/dev/null | head
 grep -n '^#' /input/task.md | head -40          # 题面各节标题，再读与交付、工具、素材有关的节
 env | cut -d= -f1 | grep -iE 'image|img|diffus|flux|dall|gen|openai|model' | head   # 只看变量名，不打印值
 ```
 
-记下：生图模型如何调用（见 `references/image-model.md`）、运行时可用的字体（`fc-list : family | sort -u | head -30`）、SVG 光栅化工具（`render_png.py` 会自动探测）。不要把密钥写进任何文件或输出。
+本题公开清单显示测试案例的输入形态：`inputs/series/series_a.svg`、`series_b.svg`（部分案例另有 `series_c.svg`）和一份**案例给定的 `style.json`**；有的案例还给 `assets_map.json` 与素材 SVG（如 `sample_tube.svg`、`incubator.svg`、`plate_reader.svg`），有的给 `terms.csv` 术语表。记下生图模型如何调用（见 `references/image-model.md`）、运行时字体（`fc-list : family | sort -u | head -30`）。不要把密钥写进任何文件或输出。
 
 ## 1. 读案例，不猜结构（1–2 次请求）
 
 ```bash
 cd /app/work && python3 "$SKILL/scripts/inspect_case.py" /input/case.json --task-md /input/task.md --save case_summary.json
+python3 "$SKILL/scripts/inspect_case.py" --terms /input/inputs/series/terms.csv      # 若有术语表
 ```
 
-逐项核对输出：`case_id`、`output_contract`（每项的 name/path/type/required/enum）、每个图稿的 id、源文件、动作（restyle / replace / new）、对象与数量、素材清单、样式要求或参考图。标记为 `UNRESOLVED` 的部分必须回到原始 JSON 或 task.md 中亲自读取；`unresolved top-level keys` 列出的键也要读。把案例中每一条要求（对象数量、必须保留的文字、禁用项、命名、尺寸）抄成一张清单，后面每一步都对照它。
+逐项核对输出：`case_id`、`output_contract`（每项的 name/path/type/required/enum）、每个图稿的 id、源文件、动作（restyle / replace / new）、对象与数量、素材清单、样式要求或参考图。标记为 `UNRESOLVED` 的部分必须回到原始 JSON 或 task.md 中亲自读取；`unresolved top-level keys` 列出的键也要读。把案例中每一条要求（对象数量、必须保留的文字、禁用项、命名、尺寸）抄成一张清单，后面每一步都对照它。有 `terms.csv` 时，其中每个术语就是对应对象在所有图稿中的**唯一**标签写法。
 
 ## 2. 建立或沿用样式与素材（1–2 次请求）
 
-顺序固定：**沿用 > 推导 > 默认**。
+顺序固定：**沿用 > 推导 > 默认**。本题的案例都自带 `style.json`，通常直接沿用。
 
 ```bash
-# a) 案例已给 style.json / 旧 /app/output/style.json 存在 → 直接作为 --base，不要重新推导
-python3 "$SKILL/scripts/build_style.py" --out style.json --base /input/style.json
-# b) 题面给了样式规则（JSON 或 "primary: #1F4E79" 这类文本）
+# a) 案例给了 style.json（结构不限）：原样导入；脚本能识别 colors/palette、font/fontFamily、fontSizes、strokeWidths、
+#    "primary": "#hex"、*_color 等常见写法，其余键会在 note 中列出，由你翻译成 --set 覆盖
+python3 "$SKILL/scripts/build_style.py" --out style.json --base /input/inputs/series/style.json \
+    --set strokes.outline=1.2 --object-color sample_tube=#1F4E79
+# b) 案例没给样式但题面有规则文本 / 参考图 / 已有多张 SVG
 python3 "$SKILL/scripts/build_style.py" --out style.json --rules rules.txt --object-color cell=#0EA5E9
-# c) 给了参考图（只取配色；字体仍用默认栈并在 notes 说明）
 python3 "$SKILL/scripts/build_style.py" --out style.json --reference-image /input/ref.png
-# d) 已有多张 SVG 图稿 → 以系列中出现最多的字体和配色为基准，生成系列级颜色映射表
-python3 "$SKILL/scripts/build_style.py" --out style.json --from-series orig/fig1.svg orig/fig2.svg --color-map-out color_map.json --object-color cell=#0EA5E9
-# e) 什么都没给 → 默认令牌
+python3 "$SKILL/scripts/build_style.py" --out style.json --from-series /input/inputs/series/series_a.svg /input/inputs/series/series_b.svg --color-map-out color_map.json
+# c) 什么都没给 → 默认令牌
 python3 "$SKILL/scripts/build_style.py" --out style.json
 ```
 
-规则文本到令牌的对应：颜色词（蓝/teal/#hex）→ `palette.primary/secondary/accent`，用 `--set palette.primary=#...` 写入；"细线/简洁" → `--set strokes.outline=1.0`；"无衬线" → 默认字体栈即可，"衬线" → `--set 'typography.family=["Noto Serif SC","Source Han Serif SC","Georgia","serif"]'`。若运行时没有栈中任何字体，保留字体栈（渲染器会回退），并在 result.json 的 notes 中写明。
+规则文本到令牌的对应：颜色词（蓝/teal/#hex）→ `palette.primary/secondary/accent`；"细线/简洁" → `--set strokes.outline=1.0`；"无衬线" → 默认字体栈即可，"衬线" → `--set 'typography.family=["Noto Serif SC","Source Han Serif SC","Georgia","serif"]'`。若运行时没有栈中任何字体，保留字体栈（渲染器会回退），并在 result.json 的 notes 中写明。
 
-素材映射 `assets_map.json` 由你手写（纯 JSON），每个对象类型一条：
+素材映射 `assets_map.json`：案例给了就直接读取（任意常见结构都会被归一化为 `objects.<类型>.asset`），用 `--map-out` 写一份工作副本，不要改动输入目录里的文件：
 
-```json
-{"version": 1, "style_name": "default-scientific-series",
- "objects": {"cell": {"asset": "/input/assets/cell.png", "source": "provided"},
-             "protein": {"asset": "assets/protein.png", "source": "generated", "prompt": "...", "seed": 7}},
- "builtin_icons_used": ["dna", "beaker"],
- "rules": ["one icon per depicted object", "same object type always uses the same asset in every figure"]}
+```bash
+python3 "$SKILL/scripts/restyle_svg.py" /input/inputs/series/series_a.svg /app/output/figures/series_a.svg \
+    --style style.json --map /input/inputs/series/assets_map.json --map-out assets_map.json --swap-icons --extract-assets assets
 ```
 
-素材优先级：**案例指定 > 生图生成 > 内置图标**（`assets/icons/*.svg`，25 种常见对象，无生图模型时也能保持统一）。同一对象类型在全部图稿中只能对应一个素材；需要生图时，每种对象只生成一次，用 `image_gen.py`（它会写回 assets_map 并记录提示词、种子、哈希）。对象颜色用 `--object-color 类型=#hex` 固定，保证同一对象跨图同色。
+没有案例素材时，用系列里的参考图稿做标准画法：上面命令中的 `--extract-assets` 会把参考图稿里**尚未登记**的每个对象组导出为 `assets/<类型>.svg` 并登记（`source: extracted`），之后其他图稿用 `--map assets_map.json --swap-icons` 就能换成同一画法。已登记的素材（案例给定或已生成）永远是标准，不会被提取覆盖。
+
+需要生图时，每种对象只生成一次，用 `image_gen.py`（它会写回 assets_map 并记录提示词、种子、哈希）。对象颜色用 `--object-color 类型=#hex` 固定，保证同一对象跨图同色。对象类型名支持中英文同义词（细胞→cell、培养箱→incubator、酶标仪→plate_reader…），未知类型保留原名作为键。
 
 ## 3. 逐图处理（每图 1 次请求，最多返工 1 次）
 
@@ -70,27 +71,27 @@ python3 "$SKILL/scripts/build_style.py" --out style.json
 | 已有 SVG，动作为 restyle/keep/unify，或题面要求"保留原图" | 只换表现层，不重画 | `restyle_svg.py` |
 | 动作是 replace/new，或只有位图/文字描述 | 从布局 JSON 合成新图 | `compose_svg.py` |
 | 已有 SVG 但题面要求换成指定素材 | restyle 时加 `--swap-icons` | `restyle_svg.py --swap-icons` |
+| 同一对象在不同图稿里画法不同且案例未给素材 | 以参考图稿的画法为标准：`--extract-assets` 登记后其他图稿 `--swap-icons` | `restyle_svg.py --extract-assets` |
 
 ```bash
-# 换肤：颜色→调色板角色、字体→字体栈、字号→三档、线宽→令牌；文字/元素数/viewBox 不变
-python3 "$SKILL/scripts/restyle_svg.py" /input/originals/fig1.svg /app/output/figures/fig1.svg \
-    --style style.json --color-map color_map.json --map assets_map.json --asset-base /app/work \
-    --swap-icons --report fig1.report.json
+# 换肤：颜色→调色板角色、字体→字体栈、字号→四档、线宽→令牌；文字/元素数/viewBox 不变
+python3 "$SKILL/scripts/restyle_svg.py" /input/inputs/series/series_b.svg /app/output/figures/series_b.svg \
+    --style style.json --map assets_map.json --asset-base /app/work --swap-icons --report series_b.report.json
 
-# 合成：先写 layout.json（格式见 references/svg-figure-patterns.md），再生成
+# 合成：先写 layout.json（格式见 references/svg-figure-patterns.md；有原图时用 --svg-to-layout 导出草稿），再生成
 python3 "$SKILL/scripts/compose_svg.py" fig3.layout.json /app/output/figures/fig3.svg \
     --style style.json --map assets_map.json --asset-base /app/work --report fig3.report.json
 ```
 
-写 layout.json 时的硬约束：画布宽高比与被替换图一致（横版保持横版，竖版保持竖版；尺寸可从原 SVG 的 viewBox 读取）；对象数量等于案例规定（每个 `icon` 元素就是一个对象，脚本会按 `data-object` 计数）；案例点名的每个标签原样出现，不改写、不翻译；标题、图例、箭头方向与原图一致；不添加案例未提及的科学内容。新增图稿没有原图可参照时，沿用系列里最接近的图稿的版式与画布。
+写 layout.json 时的硬约束：画布宽高比与被替换图一致（横版保持横版，竖版保持竖版；尺寸可从原 SVG 的 viewBox 读取）；对象数量等于案例规定（每个 `icon` 元素就是一个对象，脚本会按 `data-object` 计数）；案例点名的每个标签原样出现，不改写、不翻译，有 `terms.csv` 时标签用词逐字取自术语表；标题、图例、箭头方向与原图一致；不添加案例未提及的科学内容。新增图稿没有原图可参照时，沿用系列里最接近的图稿的版式与画布。
 
 有原图时不要凭空写 layout：先导出草稿再按案例修改，画布、对象位置、标签与箭头都会被保留。
 
 ```bash
-python3 "$SKILL/scripts/inspect_case.py" --svg-to-layout /input/originals/fig3.svg --layout-out fig3.layout.json
+python3 "$SKILL/scripts/inspect_case.py" --svg-to-layout /input/inputs/series/series_c.svg --layout-out fig3.layout.json
 ```
 
-`restyle_svg.py --swap-icons` 只替换在 assets_map 中登记过素材的对象组（`data-object` 或 id/class 命名可识别），图标放进原对象组的包围盒，因此版面与数量不变；没有登记素材的对象保持原画法，只统一颜色与线宽。
+`restyle_svg.py --swap-icons` 只替换在 assets_map 中登记过素材的对象组（通过 `data-object`、`<title>/<desc>`、id/class 中的对象名识别），图标放进原对象组的包围盒，因此版面与数量不变；没有登记素材的对象保持原画法，只统一颜色与线宽（并可用 `--extract-assets` 把它登记为标准画法）。
 
 ## 4. 预览、校验、返工（2–4 次请求）
 
@@ -121,14 +122,16 @@ python3 "$SKILL/scripts/write_result.py" --case /input/case.json --output /app/o
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/inspect_case.py` | 不预设结构地读案例，列出契约、图稿、素材、样式与未识别键；`--svg-to-layout` 从原图导出 layout 草稿 |
-| `scripts/build_style.py` | 生成 style.json（默认 / 规则 / 参考图 / 系列推导），可输出系列颜色映射 |
-| `scripts/restyle_svg.py` | 旧图换肤：颜色、字体、字号、线宽、可选图标替换；不动文字与几何 |
+| `scripts/inspect_case.py` | 不预设结构地读案例，列出契约、图稿、素材、样式与未识别键；`--list-inputs DIR` 列出输入文件；`--terms CSV` 打印术语表；`--svg-to-layout` 从原图导出 layout 草稿 |
+| `scripts/build_style.py` | 生成 style.json：导入案例 style.json（`--base`，结构不限）/ 规则文本 / 参考图 / 现有系列推导（含系列颜色映射）/ 默认令牌 |
+| `scripts/restyle_svg.py` | 旧图换肤：颜色、字体、字号、线宽、可选图标替换；`--map-out` 写归一化素材表，`--extract-assets` 把未登记的对象导出为标准素材；不动文字与几何 |
 | `scripts/compose_svg.py` | 由 layout.json 合成新图，图标带 `data-object`/`data-node` |
 | `scripts/render_png.py` | SVG → PNG，多后端回退，失败时明确报告 |
 | `scripts/validate_outputs.py` | 契约、样式一致性、内容保留、对象数量的自动检查 |
 | `scripts/write_result.py` | 从契约与真实文件生成 result.json |
 | `scripts/image_gen.py` | 调用运行时的生图模型生成对象图标并登记到 assets_map |
-| `scripts/common.py` | 共享工具（颜色、字体、图标内嵌） |
+| `scripts/common.py` | 共享工具（颜色、字体、图标内嵌、素材表归一化、对象名同义词） |
+
+内置图标库 `assets/icons/`（29 种：细胞、细菌、病毒、分子、蛋白、DNA、纳米颗粒、烧杯、烧瓶、培养皿、显微镜、小鼠、人、植物、地球、电池、芯片、磁铁、激光、模型、图表、膜、晶体、反应器、文档、试管、培养箱、酶标仪、通用）在案例未给素材且无生图模型时作为统一画法使用。
 
 详细规则见 `references/case-and-contract.md`（案例与契约）、`references/style-system.md`（样式系统）、`references/svg-figure-patterns.md`（布局格式与图稿模式）、`references/image-model.md`（生图模型）。

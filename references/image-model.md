@@ -35,7 +35,7 @@ python3 "$SKILL/scripts/image_gen.py" --object cell --out /app/work/assets/cell.
 
 ## 4. 预算与回退
 
-- 每次生图 = 1 次模型请求 + 10–60 秒；对象类型超过 12 种时，只为案例点名的关键对象生图，其余用内置图标（`assets/icons/*.svg`，25 种）。
+- 每次生图 = 1 次模型请求 + 10–60 秒；对象类型超过 12 种时，只为案例点名的关键对象生图，其余用内置图标（`assets/icons/*.svg`，29 种）。
 - `image_gen.py` 返回 3 表示没有可用后端：直接使用内置图标，并在 `assets_map.json` 中标 `source: "builtin"`，在 result.json 的 notes 说明。
 - 生成结果与对象不符（如把"细胞"画成细菌）时，最多重试 1 次并修改描述；仍不符则改用内置图标，不要把错误素材登记为确认素材。
 

@@ -63,6 +63,11 @@ OBJECT_ALIASES = {
     "crystal": ["crystal", "material", "lattice", "晶体", "材料", "晶格"],
     "reactor": ["reactor", "reaction", "反应器", "反应釜"],
     "document": ["document", "paper", "dataset", "文献", "论文", "数据集", "文本"],
+    "sample_tube": ["sample_tube", "tube", "microtube", "eppendorf", "vial", "试管", "离心管", "样品管", "ep管"],
+    "incubator": ["incubator", "incubation", "培养箱", "孵育箱", "孵化器"],
+    "plate_reader": ["plate_reader", "microplate_reader", "reader", "酶标仪", "读板机", "读数仪"],
+    "pipette": ["pipette", "移液枪", "移液器"],
+    "centrifuge": ["centrifuge", "离心机"],
     "generic": ["object", "entity", "item", "对象", "实体"],
 }
 _ALIAS_INDEX = {}
@@ -71,10 +76,10 @@ for _canon, _aliases in OBJECT_ALIASES.items():
         _ALIAS_INDEX[_a.strip().lower()] = _canon
 
 
-def canon_object(name) -> str:
-    """Map a free-form object name (English or Chinese) to a canonical icon key."""
+def match_object(name):
+    """Canonical type for a known object name (English or Chinese alias), else None."""
     if name is None:
-        return "generic"
+        return None
     text = str(name).strip().lower().replace("-", " ").replace("/", " ")
     text = re.sub(r"\s+", " ", text)
     if text in _ALIAS_INDEX:
@@ -82,7 +87,22 @@ def canon_object(name) -> str:
     for alias, canon in sorted(_ALIAS_INDEX.items(), key=lambda kv: -len(kv[0])):
         if alias and alias in text:
             return canon
-    return "generic"
+    return None
+
+
+def canon_object(name) -> str:
+    """Canonical key for an object name: a known type when an alias matches, otherwise a slug of the name.
+
+    Unknown types keep their own key (e.g. 'plate_reader') so that case-provided assets for new
+    object types never collapse into one 'generic' entry.
+    """
+    found = match_object(name)
+    if found:
+        return found
+    if name is None:
+        return "generic"
+    slug = re.sub(r"[^a-z0-9]+", "_", str(name).strip().lower()).strip("_")
+    return slug or "generic"
 
 
 def read_text(path: str) -> str:
@@ -382,10 +402,62 @@ def escape_xml(text: str) -> str:
 
 # ---------------------------------------------------------------- assets
 
-def load_assets_map(path: str):
+def normalize_assets_map(data, base_dir: str = None):
+    """Bring an assets map of any common shape to {"version": 1, "objects": {type: {asset, source, ...}}}.
+
+    Accepted shapes: the native form; {type: "path.svg"}; {"assets": {type: path} | [ {object|type|for, file|path|asset|href} ]};
+    a list of such records. Relative paths are resolved against base_dir when given.
+    """
+    if not isinstance(data, dict):
+        data = {"assets": data}
+    objects = {}
+    raw_objects = data.get("objects")
+    if isinstance(raw_objects, dict) and all(isinstance(v, dict) for v in raw_objects.values()):
+        objects.update(raw_objects)
+    else:
+        if isinstance(raw_objects, dict):
+            candidates = raw_objects
+        else:
+            candidates = []
+            for key in ("assets", "mapping", "materials", "素材"):
+                if key in data:
+                    candidates = data[key]
+                    break
+            else:
+                foreign = {k: v for k, v in data.items() if k not in ("version", "style_name", "rules", "builtin_icons_used", "style_prompt_suffix")}
+                if foreign and all(isinstance(v, (str, dict)) for v in foreign.values()):
+                    candidates = foreign
+        if isinstance(candidates, dict):
+            candidates = [dict({"object": k}, **(v if isinstance(v, dict) else {"asset": v})) for k, v in candidates.items()]
+        for rec in candidates if isinstance(candidates, list) else []:
+            if not isinstance(rec, dict):
+                continue
+            name = rec.get("object") or rec.get("type") or rec.get("object_type") or rec.get("for") or rec.get("applies_to") or rec.get("对象") or rec.get("name")
+            path = rec.get("asset") or rec.get("file") or rec.get("path") or rec.get("href") or rec.get("文件")
+            if not name or not path:
+                continue
+            entry = {k: v for k, v in rec.items() if k not in ("object", "type", "object_type", "for", "applies_to", "name")}
+            entry["asset"] = path
+            entry.setdefault("source", "provided")
+            objects[canon_object(name)] = entry
+    for key, entry in objects.items():
+        p = entry.get("asset")
+        if isinstance(p, str) and base_dir and not os.path.isabs(p) and not p.startswith("data:"):
+            entry["asset"] = os.path.normpath(os.path.join(base_dir, p))
+    result = {"version": data.get("version", 1), "objects": objects}
+    for key in ("style_name", "rules", "builtin_icons_used", "style_prompt_suffix"):
+        if key in data:
+            result[key] = data[key]
+    return result
+
+
+def load_assets_map(path: str, base_dir: str = None):
     if path and os.path.exists(path):
         try:
-            return load_json(path) or {}
+            data = load_json(path) or {}
+            if base_dir is None:
+                base_dir = os.path.dirname(os.path.abspath(path))
+            return normalize_assets_map(data, base_dir)
         except Exception as exc:
             print("  warning: could not read assets map %s: %s" % (path, exc), file=sys.stderr)
     return {"version": 1, "objects": {}}
@@ -427,7 +499,7 @@ def object_color(style: dict, object_type: str) -> str:
     try:
         idx = order.index(canon)
     except ValueError:
-        idx = 0
+        idx = sum(ord(ch) for ch in canon)  # stable role for types outside the library
     role = roles[idx % len(roles)]
     return palette.get(role, "#2563EB")
 
@@ -463,14 +535,17 @@ def icon_svg_group(object_type: str, style: dict, assets_map: dict, base_dir: st
     icon = ET.fromstring(text)
     vb = [float(v) for v in icon.get("viewBox", "0 0 24 24").replace(",", " ").split()]
     scale = size / max(vb[2], vb[3]) if len(vb) == 4 else size / 24.0
-    # the library icons are drawn with a 1.5-unit stroke on a 24-unit grid; compensate for the
-    # transform so that the rendered stroke always equals the series outline token
+    # Library icons (data-icon) are drawn with a 1.5-unit stroke on a 24-unit grid; normalise them
+    # to the series outline token. Any icon is compensated for the transform so that the rendered
+    # stroke does not depend on the icon size.
     outline = float(style.get("strokes", {}).get("outline", 1.5))
+    library_icon = icon.get("data-icon") is not None
     for el in icon.iter():
         sw = el.get("stroke-width")
         if sw:
             try:
-                el.set("stroke-width", fmt(float(str(sw).replace("px", "")) * (outline / 1.5) / scale))
+                factor = (outline / 1.5) if library_icon else 1.0
+                el.set("stroke-width", fmt(float(str(sw).replace("px", "")) * factor / scale))
             except ValueError:
                 pass
     g = ET.Element(q("g"), attrs)
@@ -486,22 +561,28 @@ def fmt(value) -> str:
     return ("%.2f" % value).rstrip("0").rstrip(".")
 
 
-def identify_object(el):
-    """Canonical object type of an SVG group: data-object, a <title>/<desc> child, or id/class/icon tokens."""
+def identify_object(el, extra_names=()):
+    """Canonical object type of an SVG group, or None when it cannot be recognised.
+
+    Recognised through data-object, a <title>/<desc> child naming a known object type, id/class/
+    icon tokens matching a known alias, or an exact match with a registered object name.
+    """
+    extra = {str(n).strip().lower() for n in extra_names if n}
     obj = el.get("data-object")
     if obj:
         return canon_object(obj)
     for child in el:
         if local(child.tag) in ("title", "desc") and child.text:
-            found = canon_object(child.text)
-            if found != "generic":
+            found = match_object(child.text) or (canon_object(child.text) if child.text.strip().lower() in extra else None)
+            if found:
                 return found
     for token in (el.get("id", ""), el.get("class", ""), el.get("data-icon", "")):
-        for word in re.split(r"[\s_\-.]+", token.lower()):
-            if word:
-                found = canon_object(word)
-                if found != "generic":
-                    return found
+        words = [w for w in re.split(r"[\s_\-.]+", token.lower()) if w]
+        found = match_object(" ".join(words)) or next((match_object(w) for w in words if match_object(w)), None)
+        if not found:
+            found = next((canon_object(w) for w in words if w in extra), None)
+        if found:
+            return found
     return None
 
 

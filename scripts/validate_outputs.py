@@ -104,8 +104,15 @@ def svg_facts(path):
         scale_cache[el] = value
         return value
 
+    def ancestors(el):
+        node = parent.get(el)
+        while node is not None:
+            yield node
+            node = parent.get(node)
+
     for el in root.iter():
         attrs = dict(el.attrib)
+        in_icon = lambda e: any(a.get("data-node") == "1" and a.get("data-object") for a in ancestors(e))
         inline = attrs.get("style")
         if inline:
             for decl in inline.split(";"):
@@ -120,7 +127,7 @@ def svg_facts(path):
                 c = parse_color(v)
                 if c:
                     colors[c] += 1
-            elif lk == "stroke-width" and local(el.tag) != "text":  # text haloes use a stroke for legibility
+            elif lk == "stroke-width" and local(el.tag) != "text" and not in_icon(el):  # text haloes and icon internals are not series strokes
                 try:
                     widths[round(float(str(v).replace("px", "")) * cum_scale(el), 2)] += 1
                 except ValueError:

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "objects": {
+    "sample_tube": {
+      "asset": "D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\case-0103\\input\\inputs\\series\\sample_tube.svg",
+      "source": "provided"
+    },
+    "incubator": {
+      "asset": "D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\case-0103\\input\\inputs\\series\\incubator.svg",
+      "source": "provided"
+    },
+    "plate_reader": {
+      "asset": "D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\case-0103\\input\\inputs\\series\\plate_reader.svg",
+      "source": "provided"
+    },
+    "cell": {
+      "asset": "assets/cell.svg",
+      "source": "extracted",
+      "from": "series_b.svg"
+    }
+  }
+}

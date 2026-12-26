@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" data-object="sample_tube">
+  <g fill="none" stroke="#1F4E79" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 8h16v34a8 8 0 0 1-16 0z" fill="#FFFFFF"/>
+    <path d="M22 8h20" stroke="#E9C46A"/>
+    <path d="M25 36h14" stroke="#E9C46A"/>
+  </g>
+</svg>

@@ -29,10 +29,11 @@ import os
 import re
 import sys
 from collections import Counter
+from xml.etree import ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (canon_object, delta_e, estimate_bbox, fmt, font_stack, href_of, icon_svg_group, identify_object,  # noqa: E402
-                    lightness, load_assets_map, load_json, local, parse_color, parse_svg, role_distance,
+                    lightness, load_assets_map, load_json, local, parse_color, parse_svg, q, role_distance,
                     saturation, save_json, write_svg)
 
 COLOR_ATTRS = {"fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"}
@@ -176,7 +177,7 @@ class Restyler:
         return estimate_bbox(group)
 
     def object_of(self, el):
-        return identify_object(el)
+        return identify_object(el, (self.assets_map.get("objects") or {}).keys())
 
     def maybe_swap(self, el, depth=0):
         if not self.swap_icons or local(el.tag) not in ("g", "a", "symbol"):
@@ -288,6 +289,44 @@ class Restyler:
             yield node
             node = self.parent.get(node)
 
+    def extract_assets(self, out_dir, map_path, source_name):
+        """Export every top-level object group of this figure as a standalone SVG asset.
+
+        Used on the reference figure of a series when the case provides no assets: its depiction of
+        each object type becomes the registered (reusable) asset, so the other figures can be
+        brought to the same glyph with --swap-icons. Existing (case-provided) entries win.
+        """
+        import copy
+        os.makedirs(out_dir, exist_ok=True)
+        self.parent = {child: parent for parent in self.root.iter() for child in parent}  # tree changed after swaps
+        objects = self.assets_map.setdefault("objects", {})
+        names = list(objects.keys())
+        extracted = []
+        for el in list(self.root.iter()):
+            obj = identify_object(el, names)
+            if not obj or any(identify_object(a, names) for a in self._ancestors(el)):
+                continue
+            if (objects.get(obj) or {}).get("asset"):
+                continue  # a registered (case-provided or generated) asset is already canonical
+            box = estimate_bbox(el)
+            if not box or box[2] - box[0] < 1 or box[3] - box[1] < 1:
+                continue
+            x0, y0, x1, y1 = box
+            svg = ET.Element(q("svg"), {
+                "viewBox": "%s %s %s %s" % (fmt(x0), fmt(y0), fmt(x1 - x0), fmt(y1 - y0)),
+                "width": fmt(x1 - x0), "height": fmt(y1 - y0), "data-extracted-from": source_name, "data-object": obj,
+            })
+            for child in el:
+                svg.append(copy.deepcopy(child))
+            path = os.path.join(out_dir, obj + ".svg")
+            write_svg(svg, path)
+            rel = os.path.relpath(path, os.path.dirname(os.path.abspath(map_path))) if map_path else path
+            objects[obj] = {"asset": rel.replace("\\", "/"), "source": "extracted", "from": source_name}
+            extracted.append(obj)
+        if map_path:
+            save_json(map_path, self.assets_map)
+        return extracted
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -295,9 +334,11 @@ def main() -> int:
     ap.add_argument("output")
     ap.add_argument("--style", required=True)
     ap.add_argument("--color-map")
-    ap.add_argument("--map", help="assets_map.json (registered assets per object)")
+    ap.add_argument("--map", help="assets_map.json to read (any common shape is normalised)")
+    ap.add_argument("--map-out", help="where to write the normalised map (plus extracted assets); default: only with --extract-assets, then --map must be a working copy")
     ap.add_argument("--asset-base", default=".", help="directory that relative asset paths resolve against")
     ap.add_argument("--swap-icons", action="store_true")
+    ap.add_argument("--extract-assets", metavar="DIR", help="export each object group as DIR/<type>.svg and register it in --map")
     ap.add_argument("--report")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -313,7 +354,15 @@ def main() -> int:
 
     r = Restyler(style, color_map, assets_map, args.asset_base, args.swap_icons, args.dry_run)
     r.report["input"] = os.path.abspath(args.input)
+    r.root = root
     r.run(root)
+    extracted = []
+    map_out = args.map_out or (args.map if args.extract_assets else None)
+    if map_out:
+        save_json(map_out, assets_map)  # normalised copy of whatever was read
+    if args.extract_assets:
+        extracted = r.extract_assets(args.extract_assets, map_out, os.path.basename(args.input))
+        r.report["assets_extracted"] = extracted
 
     if not args.dry_run:
         write_svg(root, args.output)
@@ -329,6 +378,8 @@ def main() -> int:
     print("  font sizes snapped  : %d" % rep["font_sizes_snapped"])
     print("  stroke widths snapped: %d" % rep["stroke_widths_snapped"])
     print("  icons swapped       : %d %s" % (len(rep["icons_swapped"]), [i["object"] for i in rep["icons_swapped"]]))
+    if args.extract_assets:
+        print("  assets extracted    : %d %s -> %s" % (len(extracted), extracted, args.extract_assets))
     print("  images replaced     : %d" % len(rep["images_replaced"]))
     for w in rep["warnings"]:
         print("  warning: %s" % w)

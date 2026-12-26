@@ -1,0 +1,19 @@
+{
+  "case_id": "0103-like",
+  "figures": [
+    {"id": "series_a", "file": "inputs/series/series_a.svg", "action": "restyle",
+     "objects": [{"type": "sample_tube", "count": 1}, {"type": "incubator", "count": 1}, {"type": "plate_reader", "count": 1}]},
+    {"id": "series_b", "file": "inputs/series/series_b.svg", "action": "restyle",
+     "objects": [{"type": "cell", "count": 1}, {"type": "sample_tube", "count": 1}, {"type": "incubator", "count": 1}]}
+  ],
+  "style": "inputs/series/style.json",
+  "assets": "inputs/series/assets_map.json",
+  "task": "Use the provided style.json and assets_map.json: every sample tube, incubator and plate reader in both figures must use the provided asset; keep every label and object count.",
+  "output_contract": [
+    {"name": "series_a", "path": "figures/series_a.svg", "type": "svg", "required": true},
+    {"name": "series_b", "path": "figures/series_b.svg", "type": "svg", "required": true},
+    {"name": "style_config", "path": "style.json", "type": "json", "required": true},
+    {"name": "asset_mapping", "path": "assets_map.json", "type": "json", "required": true},
+    {"name": "status", "type": "string", "enum": ["complete", "partial"], "required": true}
+  ]
+}

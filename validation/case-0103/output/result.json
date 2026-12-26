@@ -1,0 +1,65 @@
+{
+  "case_id": "0103-like",
+  "status": "complete",
+  "generated_at": "2026-12-26T10:59:52+00:00",
+  "figures": [
+    {
+      "path": "figures/series_a.svg",
+      "bytes": 2684,
+      "sha256": "51957a15144821e3140517c46dad16c30a809f4611e7cb0dcfeb3346874b5ab4",
+      "nodes": {
+        "sample_tube": 1,
+        "incubator": 1,
+        "plate_reader": 1
+      },
+      "node_total": 3,
+      "text_elements": 4,
+      "style": "default-scientific-series",
+      "viewBox": "0 0 900 300"
+    },
+    {
+      "path": "figures/series_b.svg",
+      "bytes": 2396,
+      "sha256": "28699c5be243738bb478e1244c65a8250a933e55a9e0592e3d5c6ccf1caf98e5",
+      "nodes": {
+        "cell": 1,
+        "sample_tube": 1,
+        "incubator": 1
+      },
+      "node_total": 3,
+      "text_elements": 4,
+      "style": "default-scientific-series",
+      "viewBox": "0 0 900 300"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "assets_map.json",
+      "bytes": 728,
+      "sha256": "6dd05dcc98e2ad51abe1e917514d580190aeefe4b95f90410231ea21b7a90cf6"
+    },
+    {
+      "path": "style.json",
+      "bytes": 2090,
+      "sha256": "f79f94fd3ad825f932f96407edc8f8c47e07d8bd6f4b07a3d31630b746582be1"
+    },
+    {
+      "path": "figures/series_a.svg",
+      "bytes": 2684,
+      "sha256": "51957a15144821e3140517c46dad16c30a809f4611e7cb0dcfeb3346874b5ab4"
+    },
+    {
+      "path": "figures/series_b.svg",
+      "bytes": 2396,
+      "sha256": "28699c5be243738bb478e1244c65a8250a933e55a9e0592e3d5c6ccf1caf98e5"
+    }
+  ],
+  "style_config": "style.json",
+  "asset_mapping": "assets_map.json",
+  "validation": {
+    "PASS": 19
+  },
+  "notes": "",
+  "series_a": "figures/series_a.svg",
+  "series_b": "figures/series_b.svg"
+}

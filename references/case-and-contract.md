@@ -6,9 +6,18 @@
 |---|---|
 | `/input/case.json` | 案例全部结构化信息：图稿、对象、素材、样式、交付契约 |
 | `/input/task.md` | 题面；可能补充工具、命名、禁用项 |
-| `/input/...` | 原始图稿（SVG/PNG）、素材（SVG/PNG）、参考图 |
+| `/input/...` | 原始图稿（SVG/PNG）、素材（SVG/PNG）、参考图、案例给定的样式与素材表、术语表 |
 | `/app/work` | 工作目录：style.json、assets_map.json、layout、报告、生成的图标 |
 | `/app/output` | 交付目录：契约要求的每个路径 + result.json |
+
+本题公开的输入清单（四个测试案例，均为单轮）给出了实际形态：文件放在 `inputs/series/` 下，`series_a.svg` 与 `series_b.svg`（其中一个案例另有 `series_c.svg`）是待统一的图稿，**每个案例都附带 `style.json`**；一个案例附带 `assets_map.json` 与三个器材素材 SVG（`sample_tube.svg`、`incubator.svg`、`plate_reader.svg`），另一个附带 `terms.csv` 术语表。案例文件本体不公开，它们的 JSON 结构要到运行时用 `inspect_case.py` 读取，不要按这里的描述去猜字段名。
+
+### 案例给定文件的用法
+
+- `style.json`：用 `build_style.py --base <文件>` 导入。脚本识别 `colors`/`palette`、`font`/`fontFamily`、`fontSizes`、`strokeWidths`、`"primary": "#hex"`、`*_color` 等常见写法；其余键在 note 中逐条列出，由你翻译成 `--set` 覆盖（例如 `"rules": "细线"` → `--set strokes.outline=1.0`）。导入后仍以案例给定的值优先，不要再用默认值覆盖。
+- `assets_map.json`：用 `restyle_svg.py --map <文件> --map-out assets_map.json` 读取并归一化为工作副本；`{"sample_tube": "sample_tube.svg"}`、列表形式和本 Skill 的原生形式都能识别，相对路径按该文件所在目录解析。不要修改 `/input` 下的文件。
+- `terms.csv`：用 `inspect_case.py --terms` 打印。每个术语是对应对象或步骤在全部图稿中的唯一标签写法；合成新图时逐字使用，换肤时不改动原文。
+- 器材素材 SVG：直接作为该对象类型的素材（`--swap-icons`）；若某对象类型没有素材，内置图标库里有试管、培养箱、酶标仪等 29 种，仍缺时用参考图稿的画法（`--extract-assets`）。
 
 `inspect_case.py` 按同义词递归查找，不要求固定结构。它识别的键（大小写、`-`/`_` 不敏感）：
 

@@ -46,21 +46,29 @@ def deep_set(obj, dotted, value):
     cur[keys[-1]] = value
 
 
+def snake(name):
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(name)).replace("-", "_").replace(" ", "_").lower()
+
+
 def merge_rules(style, rules, notes):
-    """Merge a JSON rule document into the style. Unknown keys are reported, not guessed."""
+    """Merge a JSON rule document into the style. Unknown keys are reported, not guessed.
+
+    Accepts the native token layout as well as common foreign shapes: palette/colors/font/
+    fontFamily/strokeWidths/fontSizes objects, "primary": "#hex" style keys, and "*_color" keys.
+    """
     if not isinstance(rules, dict):
         notes.append("rules: top level is %s, ignored" % type(rules).__name__)
         return
     for key, value in rules.items():
-        lk = str(key).lower().replace("-", "_")
+        lk = snake(key)
         if lk in PALETTE_KEYS:
             if isinstance(value, dict):
                 for role, hexv in value.items():
-                    c = parse_color(hexv)
+                    c = parse_color(hexv) if not isinstance(hexv, dict) else parse_color(hexv.get("color") or hexv.get("fill"))
                     if c:
                         if str(role).lower() in ("object_types", "objects", "对象"):
                             continue
-                        style["palette"][str(role).lower()] = c
+                        style["palette"][snake(role)] = c
                     else:
                         notes.append("palette.%s: not a colour (%r)" % (role, hexv))
             elif isinstance(value, list):
@@ -69,6 +77,10 @@ def merge_rules(style, rules, notes):
                     if c:
                         style["palette"][role] = c
             notes.append("palette merged from key %r" % key)
+        elif (lk in ROLE_ORDER or lk in ("background", "text", "muted", "outline", "background_color", "text_color", "muted_color", "outline_color")) and parse_color(value):
+            role = lk[:-6] if lk.endswith("_color") else lk
+            style["palette"][role] = parse_color(value)
+            notes.append("palette.%s from key %r" % (role, key))
         elif lk in ("object_types", "objects", "object_colors", "对象配色"):
             if isinstance(value, dict):
                 for name, hexv in value.items():
@@ -78,27 +90,51 @@ def merge_rules(style, rules, notes):
         elif lk in TEXT_KEYS or lk == "typography":
             if isinstance(value, dict):
                 for k, v in value.items():
-                    if k.lower() in ("family", "font_family", "fonts", "字体") and isinstance(v, (list, str)):
+                    sk = snake(k)
+                    if sk in ("family", "font_family", "fonts", "字体", "font") and isinstance(v, (list, str)):
                         style["typography"]["family"] = [v] if isinstance(v, str) else [str(x) for x in v]
-                    elif k.lower() in ("title_size", "label_size", "caption_size", "unit_size") and isinstance(v, (int, float)):
-                        style["typography"][k.lower()] = v
-                    elif k.lower() in ("weight_regular", "weight_bold") and isinstance(v, int):
-                        style["typography"][k.lower()] = v
+                    elif sk in ("title_size", "label_size", "caption_size", "unit_size", "title", "label", "caption") and isinstance(v, (int, float, str)):
+                        try:
+                            size = float(str(v).replace("px", ""))
+                            role = {"title": "title_size", "label": "label_size", "caption": "caption_size"}.get(sk, sk)
+                            style["typography"][role] = size
+                        except ValueError:
+                            notes.append("typography.%s ignored (not a size)" % k)
+                    elif sk in ("weight_regular", "weight_bold", "bold", "regular") and isinstance(v, (int, str)):
+                        try:
+                            weight = int(v)
+                            role = {"bold": "weight_bold", "regular": "weight_regular"}.get(sk, sk)
+                            style["typography"][role] = weight
+                        except (TypeError, ValueError):
+                            notes.append("typography.%s ignored" % k)
+                    elif sk in ("sizes", "font_sizes") and isinstance(v, dict):
+                        for sk2, v2 in v.items():
+                            if snake(sk2) in ("title", "label", "caption", "unit", "title_size", "label_size", "caption_size", "unit_size") and isinstance(v2, (int, float)):
+                                role = snake(sk2) if snake(sk2).endswith("_size") else snake(sk2) + "_size"
+                                style["typography"][role] = v2
                     else:
-                        notes.append("typography.%s ignored" % k)
+                        notes.append("typography.%s ignored (add --set typography.<key>=<value> if it matters)" % k)
             elif isinstance(value, (list, str)):
                 style["typography"]["family"] = [value] if isinstance(value, str) else [str(x) for x in value]
             notes.append("typography merged from key %r" % key)
         elif lk in ("strokes", "stroke_widths", "线宽") and isinstance(value, dict):
-            style["strokes"].update({k: v for k, v in value.items() if isinstance(v, (int, float))})
+            style["strokes"].update({snake(k): v for k, v in value.items() if isinstance(v, (int, float))})
+            notes.append("strokes merged from key %r" % key)
+        elif lk in ("font_sizes", "sizes", "type_scale", "字号") and isinstance(value, dict):
+            for k, v in value.items():
+                role = snake(k)
+                role = role if role.endswith("_size") else role + "_size"
+                if role in ("title_size", "label_size", "caption_size", "unit_size") and isinstance(v, (int, float)):
+                    style["typography"][role] = v
+            notes.append("font sizes merged from key %r" % key)
         elif lk in ("shapes", "icon_style", "layout") and isinstance(value, dict):
-            style[lk].update(value)
+            style[lk].update({snake(k): v for k, v in value.items()})
         elif lk in ("preserve_colors", "protected_colors", "keep_colors") and isinstance(value, list):
             style["preserve_colors"] = [c for c in (parse_color(v) for v in value) if c]
         elif lk in RULE_TEXT_KEYS:
             notes.append("rules text kept for reference: %s" % json.dumps(value, ensure_ascii=False)[:300])
         else:
-            notes.append("rules: unknown key %r ignored" % key)
+            notes.append("rules: unknown key %r ignored (translate it with --set if it matters)" % key)
 
 
 def parse_rules_text(text, notes):
@@ -263,12 +299,24 @@ def main() -> int:
 
     notes = []
     if args.base and os.path.exists(args.base):
-        style = load_json(args.base)
-        notes.append("base: %s" % os.path.abspath(args.base))
+        data = load_json(args.base)
+        native = (isinstance(data, dict) and isinstance(data.get("palette"), dict)
+                  and isinstance(data.get("typography", {}).get("family"), list))
+        if native:
+            style = data
+            notes.append("base: native style config %s" % os.path.abspath(args.base))
+        else:
+            # a case-provided style file with a foreign schema: start from the defaults and merge
+            # every rule the importer understands; report the rest so the agent maps them with --set
+            style = load_json(DEFAULT_STYLE)
+            style["source"] = {"kind": "default", "reference": None, "notes": ""}
+            merge_rules(style, data if isinstance(data, dict) else {}, notes)
+            kind, reference = "imported", os.path.abspath(args.base)
+            notes.append("base: %s imported as rules (foreign schema)" % os.path.abspath(args.base))
     else:
         style = load_json(DEFAULT_STYLE)
         style["source"] = {"kind": "default", "reference": None, "notes": ""}
-    kind, reference = style.get("source", {}).get("kind", "default"), None
+    kind, reference = style.get("source", {}).get("kind", "default"), style.get("source", {}).get("reference")
 
     if args.rules:
         text = open(args.rules, "r", encoding="utf-8-sig").read()

@@ -50,8 +50,8 @@ README.md                     本文件
 references/                   案例与契约、样式系统、SVG 布局与图稿模式、生图模型
 scripts/                      inspect_case / build_style / restyle_svg / compose_svg / render_png / validate_outputs / write_result / image_gen / common
 assets/style.default.json     默认样式令牌
-assets/icons/*.svg            25 种常见对象的内置图标（统一 24 网格、1.5 线宽）
-examples/                     合成案例：输入 case、布局、合成图、换肤后的图、style.json、assets_map.json
+assets/icons/*.svg            29 种常见对象的内置图标（统一 24 网格、1.5 线宽；含试管、培养箱、酶标仪）
+examples/                     合成示例：输入 case、合成图、style.json
 ```
 
 ## 已知限制

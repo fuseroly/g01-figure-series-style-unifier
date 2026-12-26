@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+  <rect width="900" height="300" fill="#FFFFFF"/>
+  <text x="450" y="36" font-family="Verdana" font-size="20" fill="#333333" text-anchor="middle">Cell viability workflow</text>
+  <g id="cells-1" data-object="cell" transform="translate(150 160)">
+    <ellipse cx="0" cy="0" rx="40" ry="26" fill="#FF9900" stroke="#AA5500" stroke-width="1"/>
+    <ellipse cx="6" cy="-3" rx="10" ry="6" fill="#AA5500"/>
+  </g>
+  <g id="tube-2" transform="translate(450 160)">
+    <rect x="-10" y="-55" width="20" height="80" rx="8" fill="#CC00CC" stroke="#660066" stroke-width="1"/>
+    <rect x="-13" y="-58" width="26" height="8" fill="#660066"/>
+  </g>
+  <g id="incubator-1" transform="translate(750 160)">
+    <title>Incubator</title>
+    <circle cx="0" cy="0" r="48" fill="#00CCCC" stroke="#006666" stroke-width="1"/>
+    <rect x="-20" y="-15" width="40" height="30" fill="#006666"/>
+  </g>
+  <path d="M200 160 L400 160" stroke="#333333" stroke-width="1" marker-end="url(#ar)"/>
+  <path d="M510 160 L700 160" stroke="#333333" stroke-width="1" marker-end="url(#ar)"/>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker></defs>
+  <text x="150" y="235" font-family="Verdana" font-size="12" fill="#333333" text-anchor="middle">Cells</text>
+  <text x="450" y="235" font-family="Verdana" font-size="12" fill="#333333" text-anchor="middle">Sample</text>
+  <text x="750" y="235" font-family="Verdana" font-size="12" fill="#333333" text-anchor="middle">37 °C</text>
+</svg>

@@ -1,12 +1,12 @@
 {
   "case_id": "sample-01",
   "status": "partial",
-  "generated_at": "2026-12-26T10:42:47+00:00",
+  "generated_at": "2026-12-26T11:02:52+00:00",
   "figures": [
     {
       "path": "figures/fig1.svg",
       "bytes": 9413,
-      "sha256": "76dadb1c6b2fe9eec79bc0e3a8cce24d12c5dcd77a6bba96a5c889a48668eebb",
+      "sha256": "2daeecdc071f77f0215b1397abbe63ea3042b23cdedb114addd3940e45b99981",
       "nodes": {
         "cell": 2,
         "molecule": 1,
@@ -34,7 +34,7 @@
     {
       "path": "figures/fig3.svg",
       "bytes": 4018,
-      "sha256": "6a45d534516f0a4b5a6bd7caafbd755c9f642b48ffecc7385aeac108a3322884",
+      "sha256": "4d4426d1b6612125cd8b2362fde989775fa0ea1ee7ba7455f60569caf85f9d5f",
       "nodes": {
         "protein": 2,
         "dna": 1
@@ -54,12 +54,12 @@
     {
       "path": "style.json",
       "bytes": 2233,
-      "sha256": "8abad6d055df87137bfa86ea9fca1b9dc916b6e3ba234046ac59e7f72fc0f72d"
+      "sha256": "037cf7262150572eb37403bf9eb53a7991e46d5bdd82142e2321eac8cc0dd1b0"
     },
     {
       "path": "figures/fig1.svg",
       "bytes": 9413,
-      "sha256": "76dadb1c6b2fe9eec79bc0e3a8cce24d12c5dcd77a6bba96a5c889a48668eebb"
+      "sha256": "2daeecdc071f77f0215b1397abbe63ea3042b23cdedb114addd3940e45b99981"
     },
     {
       "path": "figures/fig2.svg",
@@ -69,7 +69,7 @@
     {
       "path": "figures/fig3.svg",
       "bytes": 4018,
-      "sha256": "6a45d534516f0a4b5a6bd7caafbd755c9f642b48ffecc7385aeac108a3322884"
+      "sha256": "4d4426d1b6612125cd8b2362fde989775fa0ea1ee7ba7455f60569caf85f9d5f"
     }
   ],
   "style_config": "style.json",

@@ -254,7 +254,32 @@ def main() -> int:
     ap.add_argument("--full", action="store_true", help="also print the raw JSON")
     ap.add_argument("--svg-to-layout", metavar="SVG", help="export a layout.json draft from an existing SVG figure")
     ap.add_argument("--layout-out", help="where to write the layout draft (default: print only)")
+    ap.add_argument("--list-inputs", metavar="DIR", help="list every file under the case input directory (e.g. /input)")
+    ap.add_argument("--terms", metavar="CSV", help="print a terminology table (terms.csv) that labels must follow")
     args = ap.parse_args()
+
+    if args.list_inputs:
+        base = os.path.abspath(args.list_inputs)
+        rows = []
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(d for d in dirnames if d not in ("__pycache__", ".git"))
+            for fn in sorted(filenames):
+                full = os.path.join(dirpath, fn)
+                rows.append((os.path.relpath(full, base).replace("\\", "/"), os.path.getsize(full)))
+        print("input files under %s: %d" % (base, len(rows)))
+        for rel, size in rows:
+            print("  %-60s %8d bytes" % (rel, size))
+        return 0
+    if args.terms:
+        import csv
+        with open(args.terms, "r", encoding="utf-8-sig", newline="") as fh:
+            for i, row in enumerate(csv.reader(fh)):
+                print("  " + " | ".join(row))
+                if i >= 60:
+                    print("  …")
+                    break
+        print("  (use these exact term strings for object labels in every figure of the series)")
+        return 0
 
     if args.svg_to_layout:
         layout = svg_to_layout(args.svg_to_layout)

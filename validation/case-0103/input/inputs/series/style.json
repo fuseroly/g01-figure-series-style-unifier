@@ -1,0 +1,7 @@
+{
+  "colors": {"primary": "#1F4E79", "secondary": "#2A9D8F", "accent": "#E9C46A", "text": "#222222", "background": "#FFFFFF"},
+  "font": "Source Han Sans SC",
+  "fontSizes": {"title": 20, "label": 13, "caption": 11},
+  "strokeWidths": {"outline": 1.2, "arrow": 1.2, "frame": 0.8, "divider": 0.6, "emphasis": 2.0},
+  "rules": "Thin outlines; one glyph per object type across the series; keep every label unchanged"
+}

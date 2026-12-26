@@ -6,7 +6,7 @@
 
 **面向的任务。** 一篇论文或一套汇报里的多张对象型示意图（实验流程、方法图、机制示意图、分组面板图）。这类图的共性是：画面由"对象"（细胞、蛋白、纳米颗粒、仪器、模型……）、连接线、分组框和标签组成；同一类对象在不同图稿中画法、配色、字体各异；新增或替换一张图时要重新对齐视觉细节。本 Skill 让 AI 在**不改变科学内容**（文字、对象数量、画布方向）的前提下完成三件事：把已有 SVG 图稿统一到一套样式；用同一套素材与样式合成新增或替换的图稿；把"素材对应关系"和"样式配置"沉淀成可复用的文件，供下一张图直接沿用。
 
-**典型输入。** 案例 JSON（图稿列表及其源文件、每图的对象类型与数量、必须保留的标签、动作 restyle/replace/new）、可用素材（SVG/PNG）、参考图或样式规则文字、交付契约 `output_contract`，以及题面 `task.md`。
+**典型输入。** 案例 JSON（图稿列表及其源文件、每图的对象类型与数量、必须保留的标签、动作 restyle/replace/new）、案例给定的 `style.json` 与 `assets_map.json`、可用素材（SVG/PNG）、术语表、参考图或样式规则文字、交付契约 `output_contract`，以及题面 `task.md`。
 
 **期望产出。** 统一风格后的 SVG 图稿（按契约附 PNG 预览）、`style.json`（调色板、字体栈、字号档、线宽档、形状规则）、`assets_map.json`（对象类型 → 素材及来源）、符合契约的 `result.json`。
 
@@ -21,15 +21,15 @@
 | 文件 | 职责 |
 |---|---|
 | `SKILL.md` | 入口：七步流程（定位环境 → 读案例 → 建样式与素材映射 → 逐图处理 → 预览校验 → 写 result.json → 预算收尾）、决策规则表、预算分配、脚本速查 |
-| `scripts/inspect_case.py` | 不预设结构地读取案例：按同义词递归定位 case_id、契约、图稿、素材、样式、对象规格，报告未识别键，输出逐图动作判断 |
-| `scripts/build_style.py` | 生成 `style.json`：沿用已有配置 / 规则文本 / 参考图取色 / 从现有系列推导（含系列级颜色映射表）/ 默认令牌 |
-| `scripts/restyle_svg.py` | 旧图换肤：颜色 → 调色板角色（保留类别区别、保护语义色）、字体 → 字体栈、字号 → 四档、线宽 → 令牌；可选把登记过素材的对象组替换为统一图标；文字、元素数、viewBox 不变 |
+| `scripts/inspect_case.py` | 不预设结构地读取案例：按同义词递归定位 case_id、契约、图稿、素材、样式、对象规格，报告未识别键，输出逐图动作判断；列出输入文件、打印术语表、从原图导出 layout 草稿 |
+| `scripts/build_style.py` | 生成 `style.json`：导入案例给定的 style.json（结构不限，识别常见键并报告未识别键）/ 规则文本 / 参考图取色 / 从现有系列推导（含系列级颜色映射表）/ 默认令牌 |
+| `scripts/restyle_svg.py` | 旧图换肤：颜色 → 调色板角色（保留类别区别、保护语义色）、字体 → 字体栈、字号 → 四档、线宽 → 令牌；可选把登记过素材的对象组替换为统一图标，归一化案例的素材表，把未登记的对象导出为标准素材；文字、元素数、viewBox 不变 |
 | `scripts/compose_svg.py` | 由 layout.json 合成新图：图标（登记素材或内置图标）、可编辑文字、锚定在对象外框边缘的箭头、分组框、图例；所有值来自 style.json |
 | `scripts/render_png.py` | SVG → PNG，七种后端自动探测，外部进程不用管道输出以适配受限沙箱；失败时如实报告 |
 | `scripts/validate_outputs.py` | 对照契约检查文件与 result.json 字段；检查字体/颜色/线宽是否来自 style.json、无外链、无占位文字；对照原图检查文字保留、对象数量、画布方向与宽高比；跨图一致性 |
 | `scripts/write_result.py` | 按契约从真实文件生成 result.json（含 sha256、节点计数），无法计算的项列入 unresolved 并置 status=partial |
 | `scripts/image_gen.py` | 调用运行时生图模型生成对象图标（OpenAI 兼容接口或命令行），统一提示词后缀、种子、尺寸与后处理，登记到 assets_map |
-| `assets/style.default.json`、`assets/icons/*.svg` | 默认令牌；25 种常见对象的内置图标（统一 24 网格、1.5 线宽），无生图模型时也能保证素材统一 |
+| `assets/style.default.json`、`assets/icons/*.svg` | 默认令牌；29 种常见对象的内置图标（统一 24 网格、1.5 线宽，含试管、培养箱、酶标仪），无生图模型时也能保证素材统一 |
 | `references/*.md` | 案例与契约读法、样式系统与颜色映射规则、layout 格式与常见版式、生图模型发现与一致性控制 |
 
 **核心机制。** 整个系列只有两个事实来源：`style.json` 决定颜色、字体、字号、线宽、箭头、圆角；`assets_map.json` 决定每种对象用哪个素材。已有图稿通过替换表现属性被"投影"到这组令牌上，新图稿通过 layout 从这组令牌生成，校验器再用同一组令牌反向检查，三者形成闭环。颜色映射按"保留区别"的原则：近白 → 背景、深灰 → 文字、饱和色按色相优先分配角色，两个明显不同的颜色不会被压成同一角色，语义色可加入保护列表。
@@ -53,12 +53,19 @@
 - `validate_outputs.py`：24 项通过，0 项警告（修正文字光晕线宽与图标缩放线宽的判定后），1 项失败——本机没有 SVG 光栅化后端，PNG 预览未能生成。
 - `write_result.py`：result.json 含 case_id、3 张图的路径/节点计数/sha256、style_config、asset_mapping、校验摘要，status 正确写为 partial，并把缺失的 PNG 列入 unresolved。
 
-**2. 失败路径。** `image_gen.py` 在未配置生图后端时返回 3 并说明配置方法与内置图标回退；`render_png.py` 在 cairosvg、resvg、svglib、Edge/Chrome、ImageMagick 均不可用时返回 1 并列出尝试过的后端，不生成伪造文件；`validate_outputs.py` 能检出缺失的契约文件、无效 SVG、调色板以外的颜色、丢失的文字、变化的对象数量与方向。
+**2. 按本题公开输入清单构造的案例。** 本题数据集只公开四个测试案例的输入清单（`public-manifest.json` 与各案例 `input_manifest.json`），据此构造了与案例 01-03 同形的测试：两张风格不同的流程图（Arial/Verdana，红绿蓝/紫青配色，不同线宽），一份外来结构的 `style.json`（`colors`、`font`、`fontSizes`、`strokeWidths`、`rules` 文本），一份 `{"sample_tube": "sample_tube.svg", ...}` 形式的 `assets_map.json` 与三个器材素材 SVG，图中共有试管、培养箱、酶标仪和一个没有素材的细胞对象。运行结果：
 
-**3. 未验证或已知受限的部分。**
+- `build_style.py --base` 把外来样式全部导入令牌：主色 #1F4E79、辅助色 #2A9D8F、字体 Source Han Sans SC、字号 20/13/11、线宽 1.2/0.8/0.6，`rules` 文本作为待翻译规则列出。
+- `restyle_svg.py --map <案例素材表> --map-out` 归一化素材表（相对路径按素材表所在目录解析）；两张图中 5 处试管/培养箱/酶标仪全部替换为指定素材（`data-swapped="1"`），标签 6 条原样保留，对象数量 3/3 与 3/3 不变。
+- 没有素材的细胞对象保持原画法，只统一颜色与线宽，并由 `--extract-assets` 导出为 `assets/cell.svg`、以 `source: extracted` 登记；再次处理时已登记的素材不被覆盖。
+- `validate_outputs.py`：19 项通过，0 警告，0 失败；result.json 的 status 为 complete。
 
-- 没有在官方 Harbor 环境运行，也没有用到本题的真实测试案例：本题数据集需要 Bohrium 的 Vouch 登录，本会话无法下载，Skill 是按题面描述设计的，案例结构靠 `inspect_case.py` 自适应。
+**3. 失败路径。** `image_gen.py` 在未配置生图后端时返回 3 并说明配置方法与内置图标回退；`render_png.py` 在 cairosvg、resvg、svglib、Edge/Chrome、ImageMagick 均不可用时返回 1 并列出尝试过的后端，不生成伪造文件；`validate_outputs.py` 能检出缺失的契约文件、无效 SVG、调色板以外的颜色、丢失的文字、变化的对象数量与方向。
+
+**4. 未验证或已知受限的部分。**
+
+- 没有在官方 Harbor 环境运行，也没有用到本题的真实测试案例：数据集只公开了输入清单，案例文件本体（SVG、style.json、assets_map.json 的具体内容）在运行时才可见，Skill 通过 `inspect_case.py` 与导入器自适应结构；若案例的样式文件或素材表采用了导入器不认识的写法，脚本会在 note 中列出，由 Agent 翻译成覆盖项。
 - 没有实际调用任何生图模型；`image_gen.py` 的两种后端只验证了"未配置时的回退"。
-- 本机无法渲染 PNG，因此没有目视检查图稿与内置图标的外观，只做了结构校验；25 个内置图标是按 24 网格手写的简单几何图形，实际观感需在能渲染的环境中确认。
+- 本机无法渲染 PNG，因此没有目视检查图稿与内置图标的外观，只做了结构校验；29 个内置图标是按 24 网格手写的简单几何图形，实际观感需在能渲染的环境中确认。
 - 中文字体渲染未在真实渲染器中验证；运行时缺少字体栈中的字体时依赖渲染器回退，需在 notes 中说明。
 - 旧图对象组的包围盒由坐标数值估算，复杂嵌套变换下图标位置可能有偏差，脚本会给出 warning。
