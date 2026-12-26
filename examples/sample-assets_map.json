@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "style_name": "default-scientific-series",
+  "objects": {
+    "cell": {
+      "asset": "../input/assets/cell_custom.png",
+      "source": "provided",
+      "note": "confirmed cell icon from the case; reuse wherever a cell appears"
+    }
+  },
+  "builtin_icons_used": ["molecule", "chart", "beaker", "microscope", "protein", "dna"],
+  "rules": [
+    "One icon per depicted object; same object type always uses the same asset across all figures",
+    "Icons are fitted inside the original object's bounding box so layout and counts stay unchanged"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "output": "D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\sample-case\\output\\figures\\fig3.svg",
+  "canvas": [
+    800.0,
+    400.0
+  ],
+  "nodes": {
+    "protein": 2,
+    "dna": 1
+  },
+  "node_total": 3,
+  "texts": [
+    "Treatment",
+    "Protein A",
+    "Protein B",
+    "Plasmid",
+    "transfection"
+  ],
+  "warnings": []
+}

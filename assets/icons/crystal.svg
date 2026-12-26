@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" data-icon="crystal" data-object="crystal">
+  <g fill="none" stroke="#ICON_MAIN" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l7 6-7 12L5 9z"/>
+    <path d="M5 9h14M12 3l-3 6 3 12 3-12z"/>
+    <path d="M12 3l-2 6" stroke="#ICON_ACCENT"/>
+  </g>
+</svg>

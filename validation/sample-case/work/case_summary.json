@@ -1,0 +1,171 @@
+{
+  "case_file": "D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\sample-case\\input\\case.json",
+  "top_level_keys": [
+    "case_id",
+    "title",
+    "task",
+    "figures",
+    "assets",
+    "style",
+    "output_contract"
+  ],
+  "case_id": "sample-01",
+  "contract_key": "output_contract",
+  "contract_items": [
+    {
+      "name": "fig1",
+      "path": "figures/fig1.svg",
+      "type": "svg",
+      "required": true
+    },
+    {
+      "name": "fig2",
+      "path": "figures/fig2.svg",
+      "type": "svg",
+      "required": true
+    },
+    {
+      "name": "fig3",
+      "path": "figures/fig3.svg",
+      "type": "svg",
+      "required": true
+    },
+    {
+      "name": "fig3_png",
+      "path": "figures/fig3.png",
+      "type": "png",
+      "required": true
+    },
+    {
+      "name": "style_config",
+      "path": "style.json",
+      "type": "json",
+      "required": true
+    },
+    {
+      "name": "asset_mapping",
+      "path": "assets_map.json",
+      "type": "json",
+      "required": true
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "enum": [
+        "complete",
+        "partial"
+      ],
+      "required": true
+    }
+  ],
+  "figures_key": "figures",
+  "figures": [
+    {
+      "index": 1,
+      "id": "fig1",
+      "path": "originals/fig1.svg",
+      "role": "restyle/keep",
+      "objects": [
+        {
+          "type": "cell",
+          "count": 2
+        },
+        {
+          "type": "molecule",
+          "count": 1
+        },
+        {
+          "type": "chart",
+          "count": 1
+        }
+      ],
+      "keys": [
+        "id",
+        "file",
+        "action",
+        "objects"
+      ]
+    },
+    {
+      "index": 2,
+      "id": "fig2",
+      "path": "originals/fig2.svg",
+      "role": "restyle/keep",
+      "objects": [
+        {
+          "type": "beaker",
+          "count": 1
+        },
+        {
+          "type": "cell",
+          "count": 1
+        },
+        {
+          "type": "microscope",
+          "count": 1
+        }
+      ],
+      "keys": [
+        "id",
+        "file",
+        "action",
+        "objects"
+      ]
+    },
+    {
+      "index": 3,
+      "id": "fig3",
+      "path": null,
+      "role": "replace",
+      "objects": [
+        {
+          "type": "protein",
+          "count": 2
+        },
+        {
+          "type": "dna",
+          "count": 1
+        }
+      ],
+      "keys": [
+        "id",
+        "action",
+        "description",
+        "objects"
+      ]
+    }
+  ],
+  "assets_key": "assets",
+  "assets": [
+    {
+      "file": "assets/cell_custom.png",
+      "object": "cell",
+      "note": "confirmed cell icon; reuse it wherever a cell appears"
+    }
+  ],
+  "style_key": "style",
+  "style": {
+    "rules": "Blue-teal palette, sans-serif, thin outlines",
+    "reference_image": null
+  },
+  "reference_images_key": null,
+  "reference_images": null,
+  "objects_key": "figures[0].objects",
+  "objects": [
+    {
+      "type": "cell",
+      "count": 2
+    },
+    {
+      "type": "molecule",
+      "count": 1
+    },
+    {
+      "type": "chart",
+      "count": 1
+    }
+  ],
+  "unresolved_keys": [
+    "title"
+  ]
+}

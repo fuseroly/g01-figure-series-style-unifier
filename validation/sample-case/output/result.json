@@ -1,0 +1,88 @@
+{
+  "case_id": "sample-01",
+  "status": "partial",
+  "generated_at": "2026-12-26T10:42:47+00:00",
+  "figures": [
+    {
+      "path": "figures/fig1.svg",
+      "bytes": 9413,
+      "sha256": "76dadb1c6b2fe9eec79bc0e3a8cce24d12c5dcd77a6bba96a5c889a48668eebb",
+      "nodes": {
+        "cell": 2,
+        "molecule": 1,
+        "chart": 1
+      },
+      "node_total": 4,
+      "text_elements": 4,
+      "style": "default-scientific-series",
+      "viewBox": "0 0 800 400"
+    },
+    {
+      "path": "figures/fig2.svg",
+      "bytes": 5841,
+      "sha256": "cc004371b764d41772457aa096a54d3ba06fa514c76f7cbd68d4c287c04dd10b",
+      "nodes": {
+        "beaker": 1,
+        "cell": 1,
+        "microscope": 1
+      },
+      "node_total": 3,
+      "text_elements": 4,
+      "style": "default-scientific-series",
+      "viewBox": "0 0 600 800"
+    },
+    {
+      "path": "figures/fig3.svg",
+      "bytes": 4018,
+      "sha256": "6a45d534516f0a4b5a6bd7caafbd755c9f642b48ffecc7385aeac108a3322884",
+      "nodes": {
+        "protein": 2,
+        "dna": 1
+      },
+      "node_total": 3,
+      "text_elements": 5,
+      "style": "default-scientific-series",
+      "viewBox": "0 0 800 400"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "assets_map.json",
+      "bytes": 571,
+      "sha256": "3dec7570c15e2ebe7075cf1177f1208aafa05d7d4e8d0d33982838c140c19b09"
+    },
+    {
+      "path": "style.json",
+      "bytes": 2233,
+      "sha256": "8abad6d055df87137bfa86ea9fca1b9dc916b6e3ba234046ac59e7f72fc0f72d"
+    },
+    {
+      "path": "figures/fig1.svg",
+      "bytes": 9413,
+      "sha256": "76dadb1c6b2fe9eec79bc0e3a8cce24d12c5dcd77a6bba96a5c889a48668eebb"
+    },
+    {
+      "path": "figures/fig2.svg",
+      "bytes": 5841,
+      "sha256": "cc004371b764d41772457aa096a54d3ba06fa514c76f7cbd68d4c287c04dd10b"
+    },
+    {
+      "path": "figures/fig3.svg",
+      "bytes": 4018,
+      "sha256": "6a45d534516f0a4b5a6bd7caafbd755c9f642b48ffecc7385aeac108a3322884"
+    }
+  ],
+  "style_config": "style.json",
+  "asset_mapping": "assets_map.json",
+  "validation": {
+    "PASS": 24,
+    "FAIL": 1
+  },
+  "notes": "",
+  "fig1": "figures/fig1.svg",
+  "fig2": "figures/fig2.svg",
+  "fig3": "figures/fig3.svg",
+  "unresolved": [
+    "missing file for contract item fig3_png: figures/fig3.png"
+  ]
+}

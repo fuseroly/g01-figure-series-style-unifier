@@ -1,0 +1,89 @@
+{
+  "canvas": {
+    "width": 600,
+    "height": 800
+  },
+  "draft": true,
+  "note": "Draft exported from fig2.svg by inspect_case.py --svg-to-layout: object positions are bounding-box centres, text positions ignore transforms. Adjust objects, labels and arrows to the case description; keep canvas aspect and object counts.",
+  "elements": [
+    {
+      "type": "text",
+      "role": "label",
+      "x": 420,
+      "y": 190,
+      "text": "Medium",
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "role": "label",
+      "x": 420,
+      "y": 400,
+      "text": "Cells",
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "role": "label",
+      "x": 420,
+      "y": 610,
+      "text": "Imaging",
+      "align": "start"
+    },
+    {
+      "type": "arrow",
+      "from": [
+        300,
+        250
+      ],
+      "to": [
+        300,
+        355
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": [
+        300,
+        445
+      ],
+      "to": [
+        300,
+        560
+      ]
+    },
+    {
+      "type": "icon",
+      "object": "beaker",
+      "x": 300,
+      "y": 188,
+      "size": 87,
+      "label": null,
+      "label_pos": "none"
+    },
+    {
+      "type": "icon",
+      "object": "cell",
+      "x": 300,
+      "y": 400,
+      "size": 72,
+      "label": null,
+      "label_pos": "none"
+    },
+    {
+      "type": "icon",
+      "object": "microscope",
+      "x": 300,
+      "y": 604,
+      "size": 98,
+      "label": null,
+      "label_pos": "none"
+    }
+  ],
+  "title": {
+    "text": "Assay protocol",
+    "x": 300,
+    "y": 50,
+    "align": "middle"
+  }
+}

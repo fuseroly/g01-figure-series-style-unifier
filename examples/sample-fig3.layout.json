@@ -1,0 +1,11 @@
+{
+  "canvas": {"width": 800, "height": 400},
+  "title": {"text": "Treatment", "x": 400, "y": 48},
+  "elements": [
+    {"type": "icon", "id": "p1", "object": "protein", "x": 200, "y": 140, "size": 110, "label": "Protein A", "label_pos": "bottom"},
+    {"type": "icon", "id": "p2", "object": "protein", "x": 200, "y": 300, "size": 110, "label": "Protein B", "label_pos": "bottom"},
+    {"type": "icon", "id": "d1", "object": "dna", "x": 600, "y": 220, "size": 140, "label": "Plasmid", "label_pos": "bottom"},
+    {"type": "arrow", "from_id": "p1", "to_id": "d1", "label": "transfection"},
+    {"type": "arrow", "from_id": "p2", "to_id": "d1"}
+  ]
+}

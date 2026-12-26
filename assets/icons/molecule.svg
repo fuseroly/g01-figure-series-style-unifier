@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" data-icon="molecule" data-object="molecule">
+  <g fill="none" stroke="#ICON_MAIN" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.8 9.2l4.2 0.6M8.9 10.3l1.8 3.8M14.5 12.1l-2.6 2.4"/>
+    <circle cx="8" cy="8" r="2.6" fill="#ICON_ACCENT" stroke="#ICON_MAIN"/>
+    <circle cx="16" cy="10.5" r="2.6" fill="#FFFFFF" stroke="#ICON_MAIN"/>
+    <circle cx="11" cy="16.5" r="2.6" fill="#FFFFFF" stroke="#ICON_MAIN"/>
+  </g>
+</svg>

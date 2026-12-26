@@ -1,0 +1,133 @@
+{
+  "summary": {
+    "PASS": 24,
+    "FAIL": 1
+  },
+  "items": [
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "figures/fig1.svg is a well-formed SVG"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "figures/fig2.svg is a well-formed SVG"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "figures/fig3.svg is a well-formed SVG"
+    },
+    {
+      "level": "FAIL",
+      "category": "contract",
+      "message": "missing output fig3_png (figures/fig3.png)"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "style.json is valid JSON"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "assets_map.json is valid JSON"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "result.json parses"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "result.json case_id matches"
+    },
+    {
+      "level": "PASS",
+      "category": "contract",
+      "message": "result.json has field 'status'"
+    },
+    {
+      "level": "PASS",
+      "category": "svg",
+      "message": "figures\\fig1.svg: fonts from the series stack"
+    },
+    {
+      "level": "PASS",
+      "category": "svg",
+      "message": "figures\\fig1.svg: colours from the palette (5 used)"
+    },
+    {
+      "level": "PASS",
+      "category": "svg",
+      "message": "figures\\fig2.svg: fonts from the series stack"
+    },
+    {
+      "level": "PASS",
+      "category": "svg",
+      "message": "figures\\fig2.svg: colours from the palette (6 used)"
+    },
+    {
+      "level": "PASS",
+      "category": "svg",
+      "message": "figures\\fig3.svg: fonts from the series stack"
+    },
+    {
+      "level": "PASS",
+      "category": "svg",
+      "message": "figures\\fig3.svg: colours from the palette (6 used)"
+    },
+    {
+      "level": "PASS",
+      "category": "series",
+      "message": "all 3 figures use the same font set"
+    },
+    {
+      "level": "PASS",
+      "category": "series",
+      "message": "stroke widths across the series: [1.5, 1.51, 1.52, 2.5]"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig1: cell depicted 2 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig1: molecule depicted 1 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig1: chart depicted 1 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig2: beaker depicted 1 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig2: cell depicted 1 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig2: microscope depicted 1 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig3: protein depicted 2 as specified"
+    },
+    {
+      "level": "PASS",
+      "category": "objects",
+      "message": "fig3: dna depicted 1 as specified"
+    }
+  ]
+}

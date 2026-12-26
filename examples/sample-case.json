@@ -1,0 +1,41 @@
+{
+  "case_id": "sample-01",
+  "title": "Sample case: unify a three-figure methods series and replace one figure",
+  "task": "Bring fig1 and fig2 into one visual style, then replace the old treatment figure (fig3) with a new horizontal figure: two Protein A/B icons on the left, one Plasmid icon on the right, an arrow from the proteins to the plasmid, title 'Treatment'. Keep every label and object count of fig1 and fig2.",
+  "figures": [
+    {
+      "id": "fig1",
+      "file": "originals/fig1.svg",
+      "action": "restyle",
+      "objects": [{"type": "cell", "count": 2}, {"type": "molecule", "count": 1}, {"type": "chart", "count": 1}]
+    },
+    {
+      "id": "fig2",
+      "file": "originals/fig2.svg",
+      "action": "restyle",
+      "objects": [{"type": "beaker", "count": 1}, {"type": "cell", "count": 1}, {"type": "microscope", "count": 1}]
+    },
+    {
+      "id": "fig3",
+      "action": "replace",
+      "description": "Horizontal layout, canvas 800x400. Title 'Treatment'. Two protein icons labelled 'Protein A' and 'Protein B' on the left, one dna icon labelled 'Plasmid' on the right, an arrow from each protein to the plasmid.",
+      "objects": [{"type": "protein", "count": 2}, {"type": "dna", "count": 1}]
+    }
+  ],
+  "assets": [
+    {"file": "assets/cell_custom.png", "object": "cell", "note": "confirmed cell icon; reuse it wherever a cell appears"}
+  ],
+  "style": {
+    "rules": "Blue-teal palette, sans-serif, thin outlines",
+    "reference_image": null
+  },
+  "output_contract": [
+    {"name": "fig1", "path": "figures/fig1.svg", "type": "svg", "required": true},
+    {"name": "fig2", "path": "figures/fig2.svg", "type": "svg", "required": true},
+    {"name": "fig3", "path": "figures/fig3.svg", "type": "svg", "required": true},
+    {"name": "fig3_png", "path": "figures/fig3.png", "type": "png", "required": true},
+    {"name": "style_config", "path": "style.json", "type": "json", "required": true},
+    {"name": "asset_mapping", "path": "assets_map.json", "type": "json", "required": true},
+    {"name": "status", "type": "string", "enum": ["complete", "partial"], "required": true}
+  ]
+}

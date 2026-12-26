@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" data-icon="flask" data-object="flask">
+  <g fill="none" stroke="#ICON_MAIN" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 3h5M10.5 3v6l-5 9.5A1.8 1.8 0 0 0 7.1 21h9.8a1.8 1.8 0 0 0 1.6-2.5L13.5 9V3"/>
+    <path d="M7.5 16h9" stroke="#ICON_ACCENT"/>
+    <circle cx="11" cy="18.3" r="0.8" fill="#ICON_ACCENT" stroke="none"/>
+  </g>
+</svg>

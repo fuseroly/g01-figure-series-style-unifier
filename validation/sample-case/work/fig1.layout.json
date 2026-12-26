@@ -1,0 +1,74 @@
+{
+  "canvas": {
+    "width": 800,
+    "height": 400
+  },
+  "draft": true,
+  "note": "Draft exported from fig1.svg by inspect_case.py --svg-to-layout: object positions are bounding-box centres, text positions ignore transforms. Adjust objects, labels and arrows to the case description; keep canvas aspect and object counts.",
+  "elements": [
+    {
+      "type": "arrow",
+      "from": [
+        262,
+        200
+      ],
+      "to": [
+        340,
+        200
+      ]
+    },
+    {
+      "type": "arrow",
+      "from": [
+        460,
+        200
+      ],
+      "to": [
+        580,
+        200
+      ]
+    },
+    {
+      "type": "icon",
+      "object": "cell",
+      "x": 120,
+      "y": 200,
+      "size": 76,
+      "label": "HeLa cells (n = 2)",
+      "label_pos": "bottom"
+    },
+    {
+      "type": "icon",
+      "object": "cell",
+      "x": 210,
+      "y": 200,
+      "size": 76,
+      "label": null,
+      "label_pos": "none"
+    },
+    {
+      "type": "icon",
+      "object": "molecule",
+      "x": 400,
+      "y": 195,
+      "size": 58,
+      "label": "Drug, 10 µM",
+      "label_pos": "bottom"
+    },
+    {
+      "type": "icon",
+      "object": "chart",
+      "x": 650,
+      "y": 200,
+      "size": 80,
+      "label": "Viability assay",
+      "label_pos": "bottom"
+    }
+  ],
+  "title": {
+    "text": "Sample preparation workflow",
+    "x": 400,
+    "y": 40,
+    "align": "middle"
+  }
+}

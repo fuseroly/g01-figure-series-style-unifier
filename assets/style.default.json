@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "name": "default-scientific-series",
+  "palette": {
+    "background": "#FFFFFF",
+    "text": "#1F2937",
+    "muted": "#6B7280",
+    "outline": "#374151",
+    "primary": "#2563EB",
+    "secondary": "#0EA5E9",
+    "accent": "#F59E0B",
+    "highlight": "#EF4444",
+    "success": "#10B981",
+    "purple": "#7C3AED",
+    "pink": "#EC4899",
+    "teal": "#14B8A6",
+    "indigo": "#6366F1",
+    "brown": "#92400E",
+    "gray": "#9CA3AF",
+    "object_types": {}
+  },
+  "typography": {
+    "family": ["Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", "Arial", "sans-serif"],
+    "mono_family": ["JetBrains Mono", "Consolas", "Menlo", "monospace"],
+    "title_size": 18,
+    "label_size": 12,
+    "caption_size": 10,
+    "unit_size": 9,
+    "weight_regular": 400,
+    "weight_bold": 700,
+    "fill": "#1F2937"
+  },
+  "strokes": {
+    "outline": 1.5,
+    "arrow": 1.5,
+    "frame": 1.0,
+    "divider": 0.75,
+    "emphasis": 2.5
+  },
+  "shapes": {
+    "corner_radius": 6,
+    "icon_padding": 0.08,
+    "arrowhead": "triangle",
+    "arrowhead_size": 8,
+    "dash_pattern": "6 4",
+    "icon_frame": "none"
+  },
+  "layout": {
+    "canvas": {"width": 1200, "height": 800},
+    "margin": 40,
+    "grid": 8,
+    "label_gap": 8
+  },
+  "icon_style": {
+    "size": 512,
+    "background": "transparent",
+    "line_weight": 1.5,
+    "rendering": "flat-outline",
+    "style_prompt_suffix": "flat vector icon, uniform thin outline, limited palette, plain white background, centered, no text, no shadow, no gradient"
+  },
+  "preserve_colors": [],
+  "source": {
+    "kind": "default",
+    "reference": null,
+    "notes": "Built-in default tokens. Override from case rules, a reference image, or an existing figure series with build_style.py."
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" data-icon="generic" data-object="generic">
+  <g fill="none" stroke="#ICON_MAIN" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8"/>
+    <circle cx="12" cy="12" r="3" fill="#ICON_ACCENT" stroke="none"/>
+  </g>
+</svg>

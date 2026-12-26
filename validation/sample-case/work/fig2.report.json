@@ -1,0 +1,29 @@
+{
+  "input": "D:\\bohrium\\workspace\\workspace-02\\challenge-c6011c12\\validation\\sample-case\\input\\originals\\fig2.svg",
+  "fonts_replaced": {
+    "Times New Roman": 4
+  },
+  "colors_mapped": {
+    "#0000FF": "#7C3AED",
+    "#99CCFF": "#6366F1",
+    "#CCCCCC": "#6B7280",
+    "#555555": "#1F2937",
+    "#FF9900": "#EC4899"
+  },
+  "colors_preserved": [],
+  "font_sizes_snapped": 4,
+  "stroke_widths_snapped": 1,
+  "icons_swapped": [
+    {
+      "object": "cell",
+      "bbox": [
+        -36.0,
+        -24.0,
+        36.0,
+        24.0
+      ]
+    }
+  ],
+  "images_replaced": [],
+  "warnings": []
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" data-icon="laser" data-object="laser">
+  <g fill="none" stroke="#ICON_MAIN" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="9.5" width="9" height="5" rx="1"/>
+    <path d="M12 12h2M16 12h1M19.5 12h1.5" stroke="#ICON_ACCENT"/>
+    <path d="M15.5 9.5l1.5-1.5M15.5 14.5l1.5 1.5" stroke="#ICON_ACCENT"/>
+  </g>
+</svg>

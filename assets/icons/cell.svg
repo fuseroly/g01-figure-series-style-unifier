@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" data-icon="cell" data-object="cell">
+  <g fill="none" stroke="#ICON_MAIN" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5"/>
+    <circle cx="13.5" cy="10.5" r="2.6" fill="#ICON_ACCENT" stroke="none"/>
+    <circle cx="8.5" cy="14.5" r="0.9" fill="#ICON_MAIN" stroke="none"/>
+    <circle cx="15.5" cy="15.5" r="0.7" fill="#ICON_MAIN" stroke="none"/>
+  </g>
+</svg>

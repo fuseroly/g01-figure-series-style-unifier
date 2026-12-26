@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0000FF"/>
+    </marker>
+  </defs>
+  <rect width="600" height="800" fill="#FFFFFF"/>
+  <text x="300" y="50" font-family="Times New Roman" font-size="26" fill="#0000FF" text-anchor="middle">Assay protocol</text>
+  <g id="beaker" data-object="beaker" transform="translate(300 190)">
+    <path d="M-28 -45 L-28 10 L-42 42 L42 42 L28 10 L28 -45 Z" fill="#99CCFF" stroke="#0000FF" stroke-width="1.5"/>
+    <path d="M-34 20 L34 20" stroke="#0000FF" stroke-width="1.5"/>
+  </g>
+  <g id="cell" data-object="cell" transform="translate(300 400)">
+    <ellipse cx="0" cy="0" rx="36" ry="24" fill="#FF9900" stroke="#AA5500" stroke-width="1.5"/>
+    <ellipse cx="6" cy="-3" rx="10" ry="6" fill="#AA5500"/>
+  </g>
+  <g id="microscope" data-object="microscope" transform="translate(300 610)">
+    <rect x="-35" y="35" width="70" height="8" fill="#CCCCCC" stroke="#555555" stroke-width="1.5"/>
+    <path d="M-10 35 L-10 0 L20 -40" fill="none" stroke="#555555" stroke-width="4"/>
+    <rect x="10" y="-55" width="22" height="18" fill="#FF9900" stroke="#555555" stroke-width="1.5"/>
+  </g>
+  <line x1="300" y1="250" x2="300" y2="355" stroke="#0000FF" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="445" x2="300" y2="560" stroke="#0000FF" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="190" font-family="Times New Roman" font-size="13" fill="#0000FF">Medium</text>
+  <text x="420" y="400" font-family="Times New Roman" font-size="13" fill="#0000FF">Cells</text>
+  <text x="420" y="610" font-family="Times New Roman" font-size="13" fill="#0000FF">Imaging</text>
+</svg>
