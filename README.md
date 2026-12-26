@@ -20,12 +20,13 @@
 SKILL=/skills/weekly-skill
 cd /app/work
 python3 "$SKILL/scripts/inspect_case.py" /input/case.json --task-md /input/task.md --save case_summary.json
-python3 "$SKILL/scripts/build_style.py" --out style.json --from-series /input/originals/fig1.svg /input/originals/fig2.svg --color-map-out color_map.json
-python3 "$SKILL/scripts/restyle_svg.py" /input/originals/fig1.svg /app/output/figures/fig1.svg --style style.json --color-map color_map.json --map assets_map.json --swap-icons
-python3 "$SKILL/scripts/inspect_case.py" --svg-to-layout /input/originals/fig3.svg --layout-out fig3.layout.json   # draft, then edit to the case
+python3 "$SKILL/scripts/build_style.py" --out style.json --base /input/inputs/series/style.json          # case-given style (any schema); or --from-series / --rules / --reference-image
+python3 "$SKILL/scripts/restyle_svg.py" /input/inputs/series/series_a.svg /app/output/figures/series_a.svg --style style.json --map /input/inputs/series/assets_map.json --map-out assets_map.json --swap-icons --extract-assets assets
+python3 "$SKILL/scripts/restyle_svg.py" /input/inputs/series/series_b.svg /app/output/figures/series_b.svg --style style.json --map assets_map.json --swap-icons
+python3 "$SKILL/scripts/inspect_case.py" --svg-to-layout /input/inputs/series/series_c.svg --layout-out fig3.layout.json   # draft, then edit to the case
 python3 "$SKILL/scripts/compose_svg.py" fig3.layout.json /app/output/figures/fig3.svg --style style.json --map assets_map.json
 python3 "$SKILL/scripts/render_png.py" /app/output/figures/fig3.svg /app/output/figures/fig3.png
-python3 "$SKILL/scripts/validate_outputs.py" --case /input/case.json --output /app/output --style style.json --originals /input/originals --report validation.json
+python3 "$SKILL/scripts/validate_outputs.py" --case /input/case.json --output /app/output --style style.json --map assets_map.json --originals /input --report validation.json
 python3 "$SKILL/scripts/write_result.py" --case /input/case.json --output /app/output --style style.json --map assets_map.json --validation validation.json
 ```
 

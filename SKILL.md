@@ -99,8 +99,9 @@ python3 "$SKILL/scripts/inspect_case.py" --svg-to-layout /input/inputs/series/se
 # PNG 预览：仅当契约要求或题面写明 "PNG preview"；多后端自动探测
 for f in /app/output/figures/*.svg; do python3 "$SKILL/scripts/render_png.py" "$f" "${f%.svg}.png" --width 1600; done
 # 校验：契约文件、result.json 字段、字体/颜色/线宽是否来自 style.json、文字是否丢失、对象数量与方向是否改变
+#   --originals 指向输入目录即可：脚本按案例中记录的源文件相对路径找到原图
 python3 "$SKILL/scripts/validate_outputs.py" --case /input/case.json --output /app/output \
-    --style style.json --map assets_map.json --originals /input/originals --report validation.json
+    --style style.json --map assets_map.json --originals /input --report validation.json
 ```
 
 FAIL 必须修复后再继续；WARN 要么修复，要么在 result.json 的 notes 中说明原因。常见修复：颜色越界 → 该色是语义色（热图、警示色）时用 `--protect #hex` 加入 `preserve_colors`，否则检查是否绕过脚本手改了 SVG；文字丢失 → 回到 restyle 路径而不是重画；对象数量不符 → 修 layout.json 的 icon 元素数。没有光栅化工具时 PNG 会失败，这是运行环境限制，如实记为 partial。
